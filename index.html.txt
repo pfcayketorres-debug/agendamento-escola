@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Agendamento de Equipamentos</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+</head>
+<body>
+
+<h2>Agendamento de Equipamentos</h2>
+
+<label>Professor:</label><br>
+<input type="text" id="professor"><br><br>
+
+<label>Equipamento:</label><br>
+<select id="equipamento"></select><br><br>
+
+<label>Data:</label><br>
+<input type="date" id="data"><br><br>
+
+<label>Aula:</label><br>
+<select id="aula">
+  <option value="1">1ª Aula</option>
+  <option value="2">2ª Aula</option>
+  <option value="3">3ª Aula</option>
+  <option value="4">4ª Aula</option>
+  <option value="5">5ª Aula</option>
+  <option value="6">6ª Aula</option>
+  <option value="7">7ª Aula</option>
+  <option value="8">8ª Aula</option>
+  <option value="9">9ª Aula</option>
+</select><br><br>
+
+<button onclick="agendar()">Agendar</button>
+
+<script>
+const supabaseUrl = 'COLE_SUA_URL_AQUI'
+const supabaseKey = 'COLE_SUA_ANON_KEY_AQUI'
+
+const supabase = window.supabase.createClient(supabaseUrl, supabaseKey)
+
+async function carregarEquipamentos() {
+  const { data, error } = await supabase
+    .from('equipamentos')
+    .select('*')
+
+  const select = document.getElementById('equipamento')
+
+  data.forEach(eq => {
+    let option = document.createElement('option')
+    option.value = eq.id
+    option.textContent = eq.nome
+    select.appendChild(option)
+  })
+}
+
+async function agendar() {
+  const professor = document.getElementById('professor').value
+  const equipamento_id = document.getElementById('equipamento').value
+  const Data = document.getElementById('data').value
+  const Aula = document.getElementById('aula').value
+
+  const { error } = await supabase
+    .from('Agendamento')
+    .insert([{
+      professor,
+      Equipamento_id: equipamento_id,
+      Data,
+      Aula
+    }])
+
+  if (error) {
+    alert("⚠️ Este equipamento já está agendado nessa data e aula!")
+  } else {
+    alert("✅ Agendado com sucesso!")
+  }
+}
+
+carregarEquipamentos()
+</script>
+
+</body>
+</html>
